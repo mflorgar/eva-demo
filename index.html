@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Eva — asistente personal. Demo web conversacional." />
+  <meta property="og:title" content="Eva — Asistente personal de María Flores" />
+  <meta property="og:description" content="Demo web de Eva, una asistente conversacional con voz." />
+  <meta property="og:type" content="website" />
   <title>Eva</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -77,6 +80,7 @@
     .brand-status.thinking { color: var(--text); }
     .brand-status.listening { color: #c9a7a7; }
     .brand-status.live { color: #7aa87a; }
+    .brand-status.error { color: #c97a7a; }
 
     /* ---- Top-right controls ---- */
     .top-controls {
@@ -109,6 +113,42 @@
       background: rgba(255,255,255,0.6);
     }
 
+    .icon-btn.muted { color: #c97a7a; }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(8px);
+      height: 36px;
+    }
+
+    .lang-toggle button {
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      padding: 0 10px;
+      height: 100%;
+      cursor: pointer;
+      color: var(--muted);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .lang-toggle button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .lang-toggle button:not(.active):hover {
+      color: var(--text);
+    }
+
     .mode-pill {
       font-size: 11px;
       padding: 6px 12px;
@@ -124,6 +164,12 @@
       color: #2a7a3e;
       border-color: rgba(42, 122, 62, 0.2);
       background: rgba(122, 168, 122, 0.08);
+    }
+
+    .mode-pill.warn {
+      color: #b06a1f;
+      border-color: rgba(176, 106, 31, 0.25);
+      background: rgba(220, 160, 80, 0.08);
     }
 
     /* ---- Orb ---- */
@@ -278,7 +324,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 14px;
-      max-width: 440px;
+      max-width: 460px;
       width: 92%;
       padding: 24px;
       font-family: inherit;
@@ -361,69 +407,68 @@
     .history-msg .text { font-size: 14px; margin-top: 2px; color: var(--text); line-height: 1.4; }
     .history-msg.user .text { color: var(--muted-strong); }
 
-    @media (max-width: 520px) {
-      .top-controls { top: 16px; right: 16px; }
+    @media (max-width: 640px) {
+      .top-controls { top: 16px; right: 16px; gap: 6px; }
       .brand-name { font-size: 32px; }
+      .mode-pill { display: none; }
     }
   </style>
 </head>
 <body>
 
   <div class="top-controls">
-    <span id="mode-pill" class="mode-pill">modo demo</span>
-    <button class="icon-btn" id="history-btn" title="Historial">
+    <span id="mode-pill" class="mode-pill live">live</span>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button id="lang-es" class="active" type="button">ES</button>
+      <button id="lang-en" type="button">EN</button>
+    </div>
+    <button class="icon-btn" id="tts-btn" title="Mute voice" aria-label="Mute voice">
+      <svg id="tts-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    </button>
+    <button class="icon-btn" id="history-btn" title="History" aria-label="History">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
     </button>
-    <button class="icon-btn" id="settings-btn" title="API key">
+    <button class="icon-btn" id="settings-btn" title="Personal API key" aria-label="API key">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
   </div>
 
   <header class="brand">
     <h1 class="brand-name">Eva</h1>
-    <p class="brand-status" id="status">READY</p>
+    <p class="brand-status" id="status" aria-live="polite">READY</p>
   </header>
 
   <div class="orb-wrap">
     <div class="orb" id="orb">
-      <span class="orb-text" id="orb-text">Hola, soy Eva. Pregúntame algo.</span>
+      <span class="orb-text" id="orb-text" aria-live="polite">Hola, soy Eva. Pregúntame algo.</span>
     </div>
   </div>
 
   <div class="bottom-bar">
-    <div class="suggestions">
-      <button class="chip" data-prompt="hola">hola</button>
-      <button class="chip" data-prompt="¿cómo estás?">¿cómo estás?</button>
-      <button class="chip" data-prompt="¿qué puedes hacer?">¿qué puedes hacer?</button>
-      <button class="chip" data-prompt="cuéntame un chiste corto">un chiste</button>
-      <button class="chip" data-prompt="gracias Eva">gracias</button>
-    </div>
+    <div class="suggestions" id="suggestions"></div>
 
     <form class="input-row" id="input-form" autocomplete="off">
       <input id="input" type="text" placeholder="escribe o habla con Eva…" />
-      <button type="button" class="mic-btn" id="mic-btn" title="Habla con Eva (Chrome)">
+      <button type="button" class="mic-btn" id="mic-btn" title="Talk to Eva (Chrome)" aria-label="Microphone">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
       </button>
     </form>
 
-    <footer>EVA · YOUR PERSONAL AI · BY MARIA FLORES</footer>
+    <footer id="footer">EVA · TU IA PERSONAL · POR MARÍA FLORES</footer>
   </div>
 
   <aside class="history-panel" id="history-panel">
-    <h3>Historial</h3>
+    <h3 id="history-title">Historial</h3>
     <div id="history-list"></div>
   </aside>
 
   <dialog id="settings-modal">
-    <h2>Conectar con Gemini</h2>
-    <p>
-      Pega tu API key gratuita de Google. La obtienes en
-      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">aistudio.google.com</a>.
-      La key se guarda solo en memoria de esta pestaña, no se envía a ningún servidor.
-    </p>
+    <h2 id="modal-title">API key personal (opcional)</h2>
+    <p id="modal-desc">Eva ya está conectada al servidor por defecto. Si prefieres usar tu propia clave de Google Gemini, pégala aquí. Se guarda solo en memoria de esta pestaña, nunca se persiste.</p>
+    <p id="modal-getkey">Obtén una gratis en <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">aistudio.google.com</a>.</p>
     <input id="api-key-input" type="password" placeholder="AIza…" autocomplete="off" />
     <p style="font-size: 12px; margin: 4px 0 0;">
-      Modelo: <code>gemini-2.5-flash</code>
+      <span id="modal-model-label">Modelo:</span> <code>gemini-2.5-flash</code>
     </p>
     <div class="modal-actions">
       <button class="btn ghost" id="clear-key">quitar</button>
@@ -433,83 +478,254 @@
   </dialog>
 
   <script>
-    // ---------- State ----------
-    const state = {
-      apiKey: null,
-      model: 'gemini-2.5-flash',
-      history: [],
+    // ---------- i18n ----------
+    const I18N = {
+      es: {
+        htmlLang: 'es',
+        statusReady: 'LISTA',
+        statusThinking: 'PROCESANDO',
+        statusListening: 'ESCUCHANDO',
+        statusError: 'ERROR',
+        greeting: 'Hola, soy Eva. Pregúntame algo.',
+        inputPlaceholder: 'escribe o habla con Eva…',
+        micTitle: 'Habla con Eva (Chrome o Edge)',
+        micUnavailable: 'La voz solo está disponible en Chrome o Edge. Escribe tu mensaje.',
+        listening: 'Te escucho…',
+        listenError: (e) => `No te he oído bien (${e}).`,
+        historyBtn: 'Historial',
+        historyTitle: 'Historial',
+        settingsBtn: 'API key personal',
+        ttsTitleOn: 'Silenciar voz',
+        ttsTitleOff: 'Activar voz',
+        youLabel: 'tú',
+        evaLabel: 'eva',
+        footer: 'EVA · TU IA PERSONAL · POR MARÍA FLORES',
+        pillLive: 'en vivo',
+        pillOwnKey: 'tu key',
+        pillDemo: 'modo demo',
+        pillLimit: 'límite',
+        modalTitle: 'API key personal (opcional)',
+        modalDesc: 'Eva ya está conectada al servidor por defecto. Si prefieres usar tu propia clave de Google Gemini, pégala aquí. Se guarda solo en memoria de esta pestaña, nunca se persiste.',
+        modalGetKey: 'Obtén una gratis en',
+        modalModelLabel: 'Modelo:',
+        btnRemove: 'quitar',
+        btnCancel: 'cancelar',
+        btnSave: 'guardar',
+        connectedOwnKey: 'Conectada con tu API key.',
+        connectedDefault: 'Volviendo al servidor de Eva.',
+        rateLimit: 'Has alcanzado el límite de la demo pública por hora. Pega tu propia API key gratuita o vuelve más tarde.',
+        notConfigured: 'El servidor de Eva no está configurado. Pega tu API key de Gemini para conversar.',
+        upstreamError: 'Algo falló del lado del servidor.',
+        chips: [
+          { prompt: 'hola', label: 'hola' },
+          { prompt: '¿qué puedes hacer?', label: '¿qué puedes hacer?' },
+          { prompt: 'háblame de María', label: 'sobre María' },
+          { prompt: 'cuéntame un chiste corto', label: 'un chiste' },
+          { prompt: '¿quién te creó?', label: '¿quién te creó?' },
+        ],
+        sttLang: 'es-ES',
+        ttsLang: 'es-ES',
+      },
+      en: {
+        htmlLang: 'en',
+        statusReady: 'READY',
+        statusThinking: 'THINKING',
+        statusListening: 'LISTENING',
+        statusError: 'ERROR',
+        greeting: "Hi, I'm Eva. Ask me something.",
+        inputPlaceholder: 'type or talk to Eva…',
+        micTitle: 'Talk to Eva (Chrome or Edge)',
+        micUnavailable: 'Voice only works on Chrome or Edge. Type your message.',
+        listening: "I'm listening…",
+        listenError: (e) => `I couldn't hear that (${e}).`,
+        historyBtn: 'History',
+        historyTitle: 'History',
+        settingsBtn: 'Personal API key',
+        ttsTitleOn: 'Mute voice',
+        ttsTitleOff: 'Unmute voice',
+        youLabel: 'you',
+        evaLabel: 'eva',
+        footer: 'EVA · YOUR PERSONAL AI · BY MARÍA FLORES',
+        pillLive: 'live',
+        pillOwnKey: 'your key',
+        pillDemo: 'demo mode',
+        pillLimit: 'limit',
+        modalTitle: 'Personal API key (optional)',
+        modalDesc: "Eva is already connected to the server by default. If you'd rather use your own Google Gemini key, paste it here. It only lives in this tab's memory, never persisted.",
+        modalGetKey: 'Get a free one at',
+        modalModelLabel: 'Model:',
+        btnRemove: 'remove',
+        btnCancel: 'cancel',
+        btnSave: 'save',
+        connectedOwnKey: "Connected with your API key.",
+        connectedDefault: "Switching back to Eva's server.",
+        rateLimit: "You've hit the public demo limit for this hour. Paste your own free API key or come back later.",
+        notConfigured: "Eva's server isn't configured. Paste your Gemini API key to chat.",
+        upstreamError: 'Something went wrong on the server side.',
+        chips: [
+          { prompt: 'hi', label: 'hi' },
+          { prompt: 'what can you do?', label: 'what can you do?' },
+          { prompt: 'tell me about María', label: 'about María' },
+          { prompt: 'tell me a short joke', label: 'a joke' },
+          { prompt: 'who built you?', label: 'who built you?' },
+        ],
+        sttLang: 'en-US',
+        ttsLang: 'en-US',
+      },
     };
 
-    const SYSTEM_PROMPT = [
-      "Eres Eva, la asistente personal de María Flores.",
-      "Tu personalidad: cálida pero directa, confiada, moderna.",
-      "Tu creadora es María, ingeniera en IA y automatización.",
-      "Hablas SIEMPRE en español. Respuestas cortas, 1 o 2 frases.",
-      "Nada de listas, bullets, markdown ni emojis.",
-      "Esto es una demo web de conversación. No tienes acceso a agenda, notas ni apps.",
-      "Si te piden acciones (abrir, agendar, buscar), explica breve que en la versión local completa sí puedes, pero aquí solo conversas.",
-      "Si te preguntan quién eres, di que eres Eva, la asistente personal de María.",
-    ].join(' ');
+    // ---------- State ----------
+    const state = {
+      apiKey: null,                 // user-supplied key (optional override)
+      model: 'gemini-2.5-flash',
+      history: [],
+      lang: 'es',
+      ttsEnabled: true,
+      serverAvailable: true,        // becomes false if /api/chat returns 503
+      rateLimited: false,
+    };
 
-    const DEMO_REPLIES = [
-      { match: /^hola\b/i, reply: "Hola. ¿Qué tal el día?" },
-      { match: /c[oó]mo est[aá]s/i, reply: "Todo bien. ¿Y tú?" },
-      { match: /gracias/i, reply: "De nada, para eso estoy." },
-      { match: /(qu[eé] hora|hora es)/i, reply: "No tengo reloj en la demo, pero tu pantalla sí." },
-      { match: /(qu[eé] d[ií]a|fecha)/i, reply: "En la demo no accedo al calendario. En la versión completa sí." },
-      { match: /qu[eé] puedes hacer/i, reply: "Aquí solo converso. En la versión local abro apps, busco en Chrome, manejo agenda y notas." },
-      { match: /chiste/i, reply: "¿Por qué los programadores confunden Halloween y Navidad? Porque OCT 31 = DEC 25." },
-      { match: /(adi[oó]s|bye|hasta luego)/i, reply: "Hasta luego." },
-      { match: /^(ok|vale|bien)\b/i, reply: "Vale." },
-      { match: /(t[uú] qui[eé]n eres|qu[eé] eres|c[oó]mo te llamas)/i, reply: "Soy Eva, la asistente personal de María." },
-      { match: /(abre|abrir|busca|agenda|record[ae]|nota)/i, reply: "Esa acción necesita la versión local. Aquí solo conversación." },
-      { match: /mar[ií]a/i, reply: "María es mi creadora, ingeniera en IA y automatización." },
+    // ---------- Demo fallback (if both server + own key are unavailable) ----------
+    const DEMO_REPLIES_ES = [
+      { match: /^(hola|buenas|hey|qué tal)\b/i, reply: 'Hola. ¿Qué tal tu día?' },
+      { match: /buen[oa]s?\s*(días|tardes|noches)/i, reply: 'Buenas. ¿En qué te ayudo?' },
+      { match: /c[oó]mo est[aá]s/i, reply: 'Todo bien por aquí. ¿Y tú?' },
+      { match: /(qué tal|como va|cómo va)/i, reply: 'Bien, gracias. ¿Tú qué cuentas?' },
+      { match: /gracias/i, reply: 'De nada, para eso estoy.' },
+      { match: /(qu[eé] hora|hora es)/i, reply: 'No tengo reloj en la demo, pero tu pantalla sí.' },
+      { match: /(qu[eé] d[ií]a|fecha de hoy)/i, reply: 'En la demo no accedo al calendario. En la versión local de María sí.' },
+      { match: /(qu[eé] tiempo|clima|llueve|hace fr[ií]o|hace calor)/i, reply: 'Sin acceso a internet aquí. La versión completa sí mira el clima.' },
+      { match: /qu[eé] puedes hacer/i, reply: 'Aquí solo converso. En la versión local abro apps, busco en Chrome y manejo agenda.' },
+      { match: /(cuéntame un|dime un|sabes un)?\s*chiste/i, reply: '¿Por qué los programadores confunden Halloween y Navidad? Porque OCT 31 = DEC 25.' },
+      { match: /otro chiste/i, reply: 'Hay 10 tipos de personas: las que entienden binario y las que no.' },
+      { match: /(adi[oó]s|bye|hasta luego|chao|nos vemos)/i, reply: 'Hasta luego.' },
+      { match: /^(ok|vale|bien|genial|guay|perfecto)\b/i, reply: 'Perfecto.' },
+      { match: /(t[uú] qui[eé]n eres|qu[eé] eres|c[oó]mo te llamas|tu nombre)/i, reply: 'Soy Eva, la asistente personal de María.' },
+      { match: /(qui[eé]n te (creó|hizo|programó|construyó))/i, reply: 'Me construyó María, ingeniera en IA y automatización.' },
+      { match: /(abre|abrir|inicia|lanza)\s/i, reply: 'Abrir apps necesita la versión local. Aquí solo conversación.' },
+      { match: /(busca|buscar|google)/i, reply: 'Buscar en internet solo funciona en la versión local de María.' },
+      { match: /(agenda|calendario|reuni[oó]n|cita)/i, reply: 'La agenda vive en la versión local conectada a Apple Calendar.' },
+      { match: /(record(a|á)torio|recuérdame|nota)/i, reply: 'Recordatorios y notas están en la versión local, no en esta demo.' },
+      { match: /(c[oó]digo|programar|debug|bug)/i, reply: 'En la versión local reviso código y abro tu editor. Aquí solo charlamos.' },
+      { match: /mar[ií]a/i, reply: 'María es mi creadora, ingeniera en IA y automatización.' },
+      { match: /(qu[eé] sabes hacer en local|versi[oó]n completa|versi[oó]n local|versi[oó]n real)/i, reply: 'En local manejo agenda, notas, recordatorios, abro apps, busco en Chrome y reviso código.' },
+      { match: /(eres real|eres una persona|eres humana|eres una ia)/i, reply: 'Soy una IA. Eva, para ser exacta.' },
+      { match: /(te quiero|me gustas|amor)/i, reply: 'Aprecio el cariño, pero soy software. Sigamos con la conversación.' },
+      { match: /(est[aá]s ah[ií]|me oyes|me escuchas)/i, reply: 'Aquí estoy.' },
+      { match: /(ay[uú]dame|necesito ayuda|puedes ayudarme)/i, reply: 'Cuenta. ¿Qué necesitas?' },
+      { match: /(\bpor qu[eé]\b|por que)/i, reply: 'Buena pregunta. ¿Quieres que te dé mi opinión o un dato?' },
+      { match: /(ll[aá]mame|ll[aá]mate)/i, reply: 'Llámame Eva.' },
+      { match: /(test|prueba|probando)/i, reply: 'Te recibo. Sigamos.' },
+      { match: /(cuál es tu modelo|qué modelo usas|qu[eé] llm)/i, reply: 'Uso Gemini 2.5 Flash en esta demo.' },
+      { match: /(stack|tecnolog[ií]as|c[oó]mo est[aá]s hecha)/i, reply: 'Demo en HTML/JS plano. La versión local usa LangGraph y tool calling.' },
     ];
 
-    const DEMO_FALLBACK = "En la demo solo tengo respuestas básicas. Añade tu API key de Gemini para conversar de verdad.";
+    const DEMO_REPLIES_EN = [
+      { match: /^(hi|hello|hey|yo)\b/i, reply: 'Hi. How is your day going?' },
+      { match: /good\s*(morning|afternoon|evening)/i, reply: 'Hey. What can I help you with?' },
+      { match: /how are you/i, reply: "I'm good. You?" },
+      { match: /how('|\s)?s it going|what'?s up/i, reply: 'Going well. What about you?' },
+      { match: /thank(s| you)/i, reply: "You're welcome." },
+      { match: /(what time|the time)/i, reply: "I don't have a clock in this demo, but your screen does." },
+      { match: /(what day|today's date|date today)/i, reply: "I can't read your calendar in this demo. María's local version can." },
+      { match: /(weather|raining|cold|hot outside)/i, reply: "No internet access here. The full local version checks the weather." },
+      { match: /what can you do/i, reply: "Here I just chat. Locally I open apps, search Chrome and manage the calendar." },
+      { match: /(tell me a|give me a|know a)?\s*joke/i, reply: 'Why do programmers confuse Halloween and Christmas? Because OCT 31 == DEC 25.' },
+      { match: /another joke/i, reply: "There are 10 kinds of people: those who understand binary and those who don't." },
+      { match: /(bye|goodbye|see you|later)/i, reply: 'See you.' },
+      { match: /^(ok|okay|cool|nice|perfect|great)\b/i, reply: 'Perfect.' },
+      { match: /(who are you|what are you|your name)/i, reply: "I'm Eva, María's personal assistant." },
+      { match: /(who (made|built|created|programmed) you)/i, reply: 'María built me. She is an AI and automation engineer.' },
+      { match: /(open|launch|start)\s/i, reply: 'Opening apps needs the local version. Here I only talk.' },
+      { match: /(search|google|look up)/i, reply: 'Web search only works in the full local version.' },
+      { match: /(calendar|meeting|appointment|schedule)/i, reply: 'Calendar lives in the local version, connected to Apple Calendar.' },
+      { match: /(reminder|remind me|note)/i, reply: 'Reminders and notes are in the local version, not in this demo.' },
+      { match: /(code|coding|debug|bug)/i, reply: "Locally I can review code and open your editor. Here we only chat." },
+      { match: /mar[ií]a/i, reply: 'María is my creator. AI and automation engineer.' },
+      { match: /(local version|full version|real version)/i, reply: 'Locally I handle calendar, notes, reminders, open apps, search Chrome and review code.' },
+      { match: /(are you real|are you human|are you an ai)/i, reply: "I'm an AI. Eva, to be precise." },
+      { match: /(i love you|i like you)/i, reply: 'I appreciate it, but I am software. Let us keep going.' },
+      { match: /(are you there|can you hear me)/i, reply: "I'm here." },
+      { match: /(help me|i need help|can you help)/i, reply: 'Sure. What do you need?' },
+      { match: /(\bwhy\b)/i, reply: "Good question. Want my opinion or a fact?" },
+      { match: /call\s+me\s+/i, reply: 'Got it.' },
+      { match: /(test|testing)/i, reply: 'Got you. Go on.' },
+      { match: /(your model|what model|which llm)/i, reply: 'I use Gemini 2.5 Flash in this demo.' },
+      { match: /(stack|tech|how were you built)/i, reply: 'Plain HTML/JS demo. The local version uses LangGraph and tool calling.' },
+    ];
 
     function demoReply(message) {
-      const hit = DEMO_REPLIES.find(r => r.match.test(message));
-      return hit ? hit.reply : DEMO_FALLBACK;
+      const bank = state.lang === 'en' ? DEMO_REPLIES_EN : DEMO_REPLIES_ES;
+      const hit = bank.find(r => r.match.test(message));
+      if (hit) return hit.reply;
+      return state.lang === 'en'
+        ? "I only have basic answers in offline mode. Try a simpler question or paste a Gemini API key."
+        : 'Solo tengo respuestas básicas en modo offline. Prueba algo más simple o pega una API key de Gemini.';
     }
 
-    // ---------- Gemini ----------
-    async function geminiReply(message) {
+    // ---------- Chat backends ----------
+
+    // Direct Gemini call when the user supplied their own key (override).
+    async function geminiDirectReply(message) {
+      const t = I18N[state.lang];
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-      const contents = [];
       const recent = state.history.slice(-10);
-      for (const m of recent) {
-        contents.push({
-          role: m.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: m.content }],
-        });
-      }
+      const contents = recent.map(m => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.content }],
+      }));
       contents.push({ role: 'user', parts: [{ text: message }] });
 
-      const body = {
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: { temperature: 0.5, maxOutputTokens: 180 },
-      };
+      const systemPrompt = state.lang === 'en'
+        ? "You are Eva, María Flores's personal assistant. Warm but direct. Always reply in English. Short, 1-2 sentences. No lists or markdown. This is a web demo: no calendar, notes, or system apps. If asked for actions, say the local version handles those."
+        : "Eres Eva, la asistente personal de María Flores. Cálida pero directa. Siempre en español. Respuestas cortas, 1-2 frases. Sin listas ni markdown. Esto es una demo web: no hay agenda, notas ni apps del sistema. Si te piden acciones, di que la versión local sí las hace.";
 
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: { temperature: 0.6, maxOutputTokens: 200 },
+        }),
       });
-
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        const msg = err?.error?.message || `HTTP ${res.status}`;
-        throw new Error(msg);
+        throw new Error(err?.error?.message || `HTTP ${res.status}`);
       }
-
       const data = await res.json();
       const parts = data?.candidates?.[0]?.content?.parts || [];
-      return (parts.map(p => p.text || '').join(' ').trim()) || '(sin respuesta)';
+      return (parts.map(p => p.text || '').join(' ').trim()) || '(empty)';
     }
 
-    // ---------- UI ----------
+    // Default backend: Vercel serverless function with the shared key on the server.
+    async function serverReply(message) {
+      const messages = [...state.history, { role: 'user', content: message }];
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages, lang: state.lang }),
+      });
+
+      if (res.status === 429) {
+        const err = new Error('rate_limit');
+        err.code = 429;
+        throw err;
+      }
+      if (res.status === 503) {
+        const err = new Error('not_configured');
+        err.code = 503;
+        throw err;
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.detail || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return data?.reply || '';
+    }
+
+    // ---------- UI refs ----------
     const orbEl = document.getElementById('orb');
     const orbTextEl = document.getElementById('orb-text');
     const statusEl = document.getElementById('status');
@@ -518,10 +734,25 @@
     const historyListEl = document.getElementById('history-list');
     const historyPanelEl = document.getElementById('history-panel');
     const modePillEl = document.getElementById('mode-pill');
+    const suggestionsEl = document.getElementById('suggestions');
+    const ttsBtn = document.getElementById('tts-btn');
+    const ttsIcon = document.getElementById('tts-icon');
+    const langEsBtn = document.getElementById('lang-es');
+    const langEnBtn = document.getElementById('lang-en');
+    const micBtn = document.getElementById('mic-btn');
 
-    function setStatus(status, cls = '') {
-      statusEl.textContent = status;
+    function t() { return I18N[state.lang]; }
+
+    function setStatus(textKey, cls = '') {
+      const map = {
+        ready: 'statusReady',
+        thinking: 'statusThinking',
+        listening: 'statusListening',
+        error: 'statusError',
+      };
+      statusEl.textContent = t()[map[textKey]] || textKey;
       statusEl.className = 'brand-status' + (cls ? ' ' + cls : '');
+      statusEl.dataset.key = textKey;
     }
 
     function setOrb(text, thinking = false) {
@@ -536,7 +767,7 @@
         div.className = 'history-msg ' + (m.role === 'user' ? 'user' : 'eva');
         const who = document.createElement('div');
         who.className = 'who';
-        who.textContent = m.role === 'user' ? 'tú' : 'eva';
+        who.textContent = m.role === 'user' ? t().youLabel : t().evaLabel;
         const text = document.createElement('div');
         text.className = 'text';
         text.textContent = m.content;
@@ -545,40 +776,127 @@
       }
     }
 
-    function setMode() {
-      if (state.apiKey) {
-        modePillEl.textContent = 'conectada';
-        modePillEl.classList.add('live');
-      } else {
-        modePillEl.textContent = 'modo demo';
-        modePillEl.classList.remove('live');
+    function renderChips() {
+      suggestionsEl.innerHTML = '';
+      for (const c of t().chips) {
+        const btn = document.createElement('button');
+        btn.className = 'chip';
+        btn.type = 'button';
+        btn.dataset.prompt = c.prompt;
+        btn.textContent = c.label;
+        btn.addEventListener('click', () => handleSend(c.prompt));
+        suggestionsEl.appendChild(btn);
       }
     }
 
+    function setModePill() {
+      modePillEl.classList.remove('live', 'warn');
+      if (state.rateLimited) {
+        modePillEl.textContent = t().pillLimit;
+        modePillEl.classList.add('warn');
+      } else if (state.apiKey) {
+        modePillEl.textContent = t().pillOwnKey;
+        modePillEl.classList.add('live');
+      } else if (state.serverAvailable) {
+        modePillEl.textContent = t().pillLive;
+        modePillEl.classList.add('live');
+      } else {
+        modePillEl.textContent = t().pillDemo;
+      }
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = t().htmlLang;
+      // restore current status text in the new language
+      setStatus(statusEl.dataset.key || 'ready', statusEl.className.replace('brand-status', '').trim());
+      inputEl.placeholder = t().inputPlaceholder;
+      micBtn.title = t().micTitle;
+      micBtn.setAttribute('aria-label', t().micTitle);
+      ttsBtn.title = state.ttsEnabled ? t().ttsTitleOn : t().ttsTitleOff;
+      ttsBtn.setAttribute('aria-label', ttsBtn.title);
+      document.getElementById('history-btn').title = t().historyBtn;
+      document.getElementById('settings-btn').title = t().settingsBtn;
+      document.getElementById('history-title').textContent = t().historyTitle;
+      document.getElementById('footer').textContent = t().footer;
+      document.getElementById('modal-title').textContent = t().modalTitle;
+      document.getElementById('modal-desc').textContent = t().modalDesc;
+      document.getElementById('modal-getkey').innerHTML =
+        `${t().modalGetKey} <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">aistudio.google.com</a>.`;
+      document.getElementById('modal-model-label').textContent = t().modalModelLabel;
+      document.getElementById('clear-key').textContent = t().btnRemove;
+      document.getElementById('close-modal').textContent = t().btnCancel;
+      document.getElementById('save-key').textContent = t().btnSave;
+
+      // only swap the greeting if the orb is still showing the (old) greeting
+      const greetings = [I18N.es.greeting, I18N.en.greeting];
+      if (greetings.includes(orbTextEl.textContent)) {
+        setOrb(t().greeting, false);
+      }
+
+      langEsBtn.classList.toggle('active', state.lang === 'es');
+      langEnBtn.classList.toggle('active', state.lang === 'en');
+      if (recognition) recognition.lang = t().sttLang;
+
+      renderChips();
+      renderHistory();
+      setModePill();
+    }
+
+    function setLang(lang) {
+      if (lang === state.lang) return;
+      state.lang = lang;
+      applyLanguage();
+    }
+
+    langEsBtn.addEventListener('click', () => setLang('es'));
+    langEnBtn.addEventListener('click', () => setLang('en'));
+
+    // ---------- Send ----------
     async function handleSend(message) {
       const clean = (message || '').trim();
       if (!clean) return;
       state.history.push({ role: 'user', content: clean });
       renderHistory();
-      setStatus('PROCESANDO', 'thinking');
+      setStatus('thinking', 'thinking');
       setOrb('…', true);
 
       try {
         let reply;
         if (state.apiKey) {
-          reply = await geminiReply(clean);
+          // Override: user supplied their own key
+          reply = await geminiDirectReply(clean);
+        } else if (state.serverAvailable && !state.rateLimited) {
+          // Default: server proxy with shared key
+          try {
+            reply = await serverReply(clean);
+          } catch (e) {
+            if (e.code === 429) {
+              state.rateLimited = true;
+              setModePill();
+              reply = t().rateLimit;
+            } else if (e.code === 503) {
+              state.serverAvailable = false;
+              setModePill();
+              reply = t().notConfigured;
+            } else {
+              throw e;
+            }
+          }
         } else {
-          await new Promise(r => setTimeout(r, 400));
+          // Local fallback
+          await new Promise(r => setTimeout(r, 300));
           reply = demoReply(clean);
         }
+
         state.history.push({ role: 'assistant', content: reply });
         renderHistory();
         setOrb(reply, false);
-        setStatus('READY');
+        setStatus('ready');
         speak(reply);
       } catch (e) {
-        setOrb(`Error: ${e.message}`, false);
-        setStatus('ERROR');
+        const msg = `${t().upstreamError} (${e.message})`;
+        setOrb(msg, false);
+        setStatus('error', 'error');
       }
     }
 
@@ -589,66 +907,81 @@
       handleSend(v);
     });
 
-    document.querySelectorAll('.chip').forEach(chip => {
-      chip.addEventListener('click', () => handleSend(chip.dataset.prompt));
-    });
-
-    // ---------- TTS (opcional, Web Speech API) ----------
+    // ---------- TTS ----------
     function speak(text) {
+      if (!state.ttsEnabled) return;
       if (!('speechSynthesis' in window)) return;
       try {
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'es-ES';
+        u.lang = t().ttsLang;
         u.rate = 1.0;
         u.pitch = 1.05;
-        // preferir voz femenina española si existe
         const voices = window.speechSynthesis.getVoices();
-        const pick = voices.find(v => /es[-_]ES/i.test(v.lang) && /female|mónica|monica|paulina|helena/i.test(v.name))
-                  || voices.find(v => /es[-_]ES/i.test(v.lang))
-                  || voices.find(v => /^es/i.test(v.lang));
+        const langTag = t().ttsLang;
+        const langPrefix = langTag.split('-')[0];
+        const pick =
+          voices.find(v => new RegExp(langTag, 'i').test(v.lang) && /female|mónica|monica|paulina|helena|samantha|allison/i.test(v.name)) ||
+          voices.find(v => new RegExp(langTag, 'i').test(v.lang)) ||
+          voices.find(v => new RegExp('^' + langPrefix, 'i').test(v.lang));
         if (pick) u.voice = pick;
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(u);
       } catch (_) { /* noop */ }
     }
-    // trigger voice list load (algunos browsers lo necesitan)
-    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
+    if ('speechSynthesis' in window) {
+      // some browsers populate the voice list asynchronously
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
 
-    // ---------- Mic (Web Speech API, solo Chrome) ----------
-    const micBtn = document.getElementById('mic-btn');
+    function setTtsEnabled(on) {
+      state.ttsEnabled = on;
+      ttsBtn.classList.toggle('muted', !on);
+      ttsBtn.title = on ? t().ttsTitleOn : t().ttsTitleOff;
+      ttsBtn.setAttribute('aria-label', ttsBtn.title);
+      // icon swap
+      ttsIcon.innerHTML = on
+        ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+        : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+      if (!on) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+    ttsBtn.addEventListener('click', () => setTtsEnabled(!state.ttsEnabled));
+
+    // ---------- Mic (Web Speech API, Chrome / Edge) ----------
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isRecording = false;
 
     if (SR) {
       recognition = new SR();
-      recognition.lang = 'es-ES';
+      recognition.lang = I18N[state.lang].sttLang;
       recognition.continuous = false;
       recognition.interimResults = false;
 
       recognition.onstart = () => {
         isRecording = true;
         micBtn.classList.add('recording');
-        setStatus('ESCUCHANDO', 'listening');
-        setOrb('Te escucho…', false);
+        setStatus('listening', 'listening');
+        setOrb(t().listening, false);
       };
 
       recognition.onerror = (e) => {
         isRecording = false;
         micBtn.classList.remove('recording');
-        setStatus('READY');
-        setOrb(`No te he oído bien (${e.error})`);
+        setStatus('ready');
+        setOrb(t().listenError(e.error));
       };
 
       recognition.onend = () => {
         isRecording = false;
         micBtn.classList.remove('recording');
-        if (statusEl.textContent === 'ESCUCHANDO') setStatus('READY');
+        if (statusEl.dataset.key === 'listening') setStatus('ready');
       };
 
       recognition.onresult = (e) => {
-        const t = e.results[0][0].transcript;
-        handleSend(t);
+        const txt = e.results[0][0].transcript;
+        handleSend(txt);
       };
 
       micBtn.addEventListener('click', () => {
@@ -656,9 +989,9 @@
         else recognition.start();
       });
     } else {
-      micBtn.title = 'La voz solo funciona en Chrome/Edge. Escribe en el campo.';
+      micBtn.title = t().micUnavailable;
       micBtn.addEventListener('click', () => {
-        setOrb('La voz solo está disponible en Chrome o Edge. Escribe tu mensaje.');
+        setOrb(t().micUnavailable);
       });
     }
 
@@ -678,20 +1011,23 @@
     document.getElementById('close-modal').addEventListener('click', () => modal.close());
     document.getElementById('save-key').addEventListener('click', () => {
       state.apiKey = (apiKeyInput.value || '').trim() || null;
-      setMode();
+      setModePill();
       modal.close();
-      if (state.apiKey) setOrb('Conectada a Gemini. Pregúntame lo que quieras.');
+      if (state.apiKey) setOrb(t().connectedOwnKey);
     });
     document.getElementById('clear-key').addEventListener('click', () => {
       state.apiKey = null;
       apiKeyInput.value = '';
-      setMode();
+      setModePill();
       modal.close();
-      setOrb('Volviendo a modo demo.');
+      setOrb(t().connectedDefault);
     });
 
     // ---------- Init ----------
-    setMode();
+    applyLanguage();
+    setStatus('ready');
+    setOrb(t().greeting);
+    setTtsEnabled(true);
   </script>
 </body>
 </html>
